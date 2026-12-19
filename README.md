@@ -68,9 +68,8 @@ systems legible. Most of it is open source, and all of it is written to be read 
   </tr>
 </table>
 
-Also in progress: [decomposer](https://github.com/wheakerd/decomposer), a deterministic dependency manager for PHP,
-and [prebuilt PHP micro binaries](https://wheakerd.github.io) with an API that picks the right build for a PHP
-version and extension set.
+Also in progress: [prebuilt PHP micro binaries](https://wheakerd.github.io), with an API that picks the right build
+for a PHP version and extension set.
 
 ---
 
@@ -78,34 +77,41 @@ version and extension set.
 
 [SuperKernel](https://github.com/super-kernel) is a component-oriented PHP framework for long-running Swoole
 applications. Every component is its own Composer package under `super-kernel/*`, built on native PHP attributes,
-a PSR-11 container, and the standard PSR interfaces, so an application pulls in exactly the pieces it runs:
-attributes are scanned before the application starts, dependencies are autowired, aspects are woven through source
-transformation, and PSR-3, PSR-7, PSR-14, and PSR-15 keep the rest interoperable.
+a PSR-11 container, and the standard PSR interfaces, so an application pulls in exactly the pieces it runs: the
+build collects packages, classes, and attributes for the application to restore at start instead of scanning,
+dependencies are autowired, aspects are woven through source transformation, and PSR-3, PSR-7, PSR-14, and PSR-15
+keep the rest interoperable.
 
-It is under active development and not yet released; each repository's `main` branch is the current line.
+It is in its release candidate stage: the components and the [skernel](https://github.com/super-kernel-tools/skernel)
+project tool ship together as `1.0.0-rc.N` pre-releases, and only fixes land before `1.0.0`. Each repository's `main`
+branch is the current development line.
 
 <details>
   <summary>Component map</summary>
   <table>
     <tr>
-      <td><strong>Runtime</strong></td>
-      <td><a href="https://github.com/super-kernel/swoole"><code>swoole</code></a> <a href="https://github.com/super-kernel/server"><code>server</code></a> <a href="https://github.com/super-kernel/http-server"><code>http-server</code></a> <a href="https://github.com/super-kernel/http-message"><code>http-message</code></a> <a href="https://github.com/super-kernel/process"><code>process</code></a> <a href="https://github.com/super-kernel/pool"><code>pool</code></a></td>
+      <td><strong>Application</strong></td>
+      <td><a href="https://github.com/super-kernel/skeleton"><code>skeleton</code></a> <a href="https://github.com/super-kernel/framework"><code>framework</code></a> <a href="https://github.com/super-kernel/context"><code>context</code></a> <a href="https://github.com/super-kernel/command"><code>command</code></a> <a href="https://github.com/super-kernel/event"><code>event</code></a> <a href="https://github.com/super-kernel/event-dispatcher"><code>event-dispatcher</code></a> <a href="https://github.com/super-kernel/exception-dispatcher"><code>exception-dispatcher</code></a></td>
     </tr>
     <tr>
       <td><strong>Container</strong></td>
-      <td><a href="https://github.com/super-kernel/di"><code>di</code></a> <a href="https://github.com/super-kernel/config"><code>config</code></a> <a href="https://github.com/super-kernel/environment"><code>environment</code></a> <a href="https://github.com/super-kernel/context"><code>context</code></a> <a href="https://github.com/super-kernel/contract"><code>contract</code></a></td>
+      <td><a href="https://github.com/super-kernel/di"><code>di</code></a> <a href="https://github.com/super-kernel/config"><code>config</code></a> <a href="https://github.com/super-kernel/environment"><code>environment</code></a> <a href="https://github.com/super-kernel/contract"><code>contract</code></a> <a href="https://github.com/super-kernel/support"><code>support</code></a></td>
     </tr>
     <tr>
-      <td><strong>Metaprogramming</strong></td>
-      <td><a href="https://github.com/super-kernel/attribute"><code>attribute</code></a> <a href="https://github.com/super-kernel/annotator"><code>annotator</code></a> <a href="https://github.com/super-kernel/reflector"><code>reflector</code></a> <a href="https://github.com/super-kernel/tokenizer"><code>tokenizer</code></a> <a href="https://github.com/super-kernel/scan-isolation"><code>scan-isolation</code></a> <a href="https://github.com/super-kernel/aop"><code>aop</code></a> <a href="https://github.com/super-kernel/mimic"><code>mimic</code></a></td>
+      <td><strong>Attributes</strong></td>
+      <td><a href="https://github.com/super-kernel/attribute"><code>attribute</code></a> <a href="https://github.com/super-kernel/annotator"><code>annotator</code></a> <a href="https://github.com/super-kernel/reflector"><code>reflector</code></a> <a href="https://github.com/super-kernel/metadata"><code>metadata</code></a> <a href="https://github.com/super-kernel/autoloader"><code>autoloader</code></a> <a href="https://github.com/super-kernel/composer-source-reference-plugin"><code>composer-source-reference-plugin</code></a></td>
     </tr>
     <tr>
-      <td><strong>Application</strong></td>
-      <td><a href="https://github.com/super-kernel/framework"><code>framework</code></a> <a href="https://github.com/super-kernel/command"><code>command</code></a> <a href="https://github.com/super-kernel/autoloader"><code>autoloader</code></a> <a href="https://github.com/super-kernel/composer"><code>composer</code></a> <a href="https://github.com/super-kernel/composer-source-reference-plugin"><code>composer-source-reference-plugin</code></a> <a href="https://github.com/super-kernel/support"><code>support</code></a></td>
+      <td><strong>AOP</strong></td>
+      <td><a href="https://github.com/super-kernel/aop"><code>aop</code></a> <a href="https://github.com/super-kernel/mimic"><code>mimic</code></a></td>
     </tr>
     <tr>
-      <td><strong>Operations</strong></td>
-      <td><a href="https://github.com/super-kernel/logger"><code>logger</code></a> <a href="https://github.com/super-kernel/event"><code>event</code></a> <a href="https://github.com/super-kernel/event-dispatcher"><code>event-dispatcher</code></a> <a href="https://github.com/super-kernel/exception-dispatcher"><code>exception-dispatcher</code></a> <a href="https://github.com/super-kernel/filesystem"><code>filesystem</code></a> <a href="https://github.com/super-kernel/redis"><code>redis</code></a></td>
+      <td><strong>Swoole</strong></td>
+      <td><a href="https://github.com/super-kernel/server"><code>server</code></a> <a href="https://github.com/super-kernel/swoole"><code>swoole</code></a> <a href="https://github.com/super-kernel/http-server"><code>http-server</code></a> <a href="https://github.com/super-kernel/http-message"><code>http-message</code></a> <a href="https://github.com/super-kernel/process"><code>process</code></a> <a href="https://github.com/super-kernel/pool"><code>pool</code></a></td>
+    </tr>
+    <tr>
+      <td><strong>Integrations</strong></td>
+      <td><a href="https://github.com/super-kernel/logger"><code>logger</code></a> <a href="https://github.com/super-kernel/mysql"><code>mysql</code></a> <a href="https://github.com/super-kernel/mysql-migration"><code>mysql-migration</code></a> <a href="https://github.com/super-kernel/redis"><code>redis</code></a> <a href="https://github.com/super-kernel/filesystem"><code>filesystem</code></a></td>
     </tr>
   </table>
 </details>

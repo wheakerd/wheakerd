@@ -1,126 +1,71 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
-// Every hex color in a dark source must be mapped in `colors` or listed in
-// `keep`, so a new dark color fails here instead of leaking into the light
-// variant. Pass --check to compare the light files without writing them.
-const variants = [
-  {
-    source: "assets/hero.svg",
-    output: "assets/hero-light.svg",
-    colors: {
-      "#050d14": "#f8fafc",
-      "#07121b": "#ffffff",
-      "#09151e": "#edf5f7",
-      "#14b8a6": "#99f6e4",
-      "#263d49": "#c2d5dd",
-      "#91d7da": "#28616a",
-      "#94a3b8": "#64748b",
-      "#b3d4df": "#3d6172",
-      "#203449": "#cbd5e1",
-      "#2dd4bf": "#0f766e",
-      "#5eead4": "#0d9488",
-      "#73e7d3": "#0f766e",
-      "#f8fafc": "#0f172a",
-    },
-  },
-  {
-    source: "assets/stack.svg",
-    output: "assets/stack-light.svg",
-    colors: {
-      "#050d14": "#f8fafc",
-      "#07121b": "#ffffff",
-      "#09151e": "#edf5f7",
-      "#14b8a6": "#2dd4bf",
-      "#263d49": "#c2d5dd",
-      "#2dd4bf": "#0f766e",
-      "#5eead4": "#0d9488",
-      "#60a5fa": "#2563eb",
-      "#94a3b8": "#64748b",
-      "#a3b3c9": "#475569",
-      "#a78bfa": "#7c3aed",
-      "#e2e8f0": "#1e293b",
-      "#f8fafc": "#0f172a",
-    },
-    // Technology brand markers keep their colors in both themes.
-    keep: [
-      "#00add8",
-      "#22d3ee",
-      "#2496ed",
-      "#38bdf8",
-      "#4169e1",
-      "#42b883",
-      "#4479a1",
-      "#777bb4",
-      "#a3e635",
-      "#dc382d",
-      "#ef4444",
-      "#f05032",
-      "#f97316",
-      "#facc15",
-    ],
-  },
-];
+import * as artwork from "./artwork.mjs";
+import * as sections from "./sections.mjs";
+
+// Draws every committed image. Pass --check to compare the files instead.
 const check = process.argv.includes("--check");
-const outdated = [];
+const root = new URL("../assets/", import.meta.url);
+const images = new Map();
 
-function applyColorMap(source, colors) {
-  const colorPattern = new RegExp(
-    Object.keys(colors)
-      .map((color) => color.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-      .join("|"),
-    "g",
-  );
-
-  return source.replace(colorPattern, (color) => colors[color]);
+// Wide images come in a dark and a light file. The narrow one follows the
+// reader's scheme by itself, because GitHub rewrites sources that name one.
+function add(name, draw, narrow = draw) {
+  images.set(`${name}.svg`, () => draw("dark"));
+  images.set(`${name}-light.svg`, () => draw("light"));
+  if (narrow) images.set(`${name}-mobile.svg`, () => narrow("auto"));
 }
 
-function findUnhandledColors(source, variant) {
-  const handled = new Set([...Object.keys(variant.colors), ...(variant.keep || [])]);
-  const colors = new Set(source.match(/(?<!&)#[0-9a-f]{3,8}\b/gi));
+add("hero", artwork.hero, artwork.heroMobile);
+add("intro", sections.intro);
+add("axiom-card", artwork.axiomCard, null);
+add("mimic-card", artwork.mimicCard, null);
+add("micro-binaries", sections.microBinaries);
+add("superkernel", sections.superkernel);
+add("superkernel-areas", sections.superkernelAreas);
+add("toolbox", sections.toolbox);
+add("contact", sections.contact);
+for (const heading of sections.headings) add(`headings/${heading[0]}`, (theme) => sections.heading(theme, heading));
 
-  return [...colors].filter((color) => !handled.has(color)).sort();
+for (const [label, hue, arrow] of [
+  ["projects", "coral", "down"],
+  ["superkernel", "violet", "down"],
+  ["toolbox", "sky", "down"],
+  ["contact", "pink", "down"],
+  ["all projects", "coral"],
+  ["super-kernel", "violet"],
+  ["skernel", "violet"],
+]) {
+  images.set(`tags/${arrow ? "to-" : ""}${label.replace(" ", "-")}.svg`, () => sections.tag(label, hue, arrow));
 }
 
-async function readExisting(path) {
-  try {
-    return await readFile(path, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return undefined;
-    throw error;
+const problems = [];
+
+for (const folder of ["", "headings/", "tags/"]) {
+  await mkdir(new URL(folder, root), { recursive: true });
+  for (const entry of await readdir(new URL(folder, root))) {
+    if (!entry.endsWith(".svg") || images.has(folder + entry)) continue;
+    problems.push(`assets/${folder}${entry} is no longer drawn by any script; delete it`);
   }
 }
 
-for (const variant of variants) {
-  const sourcePath = resolve(variant.source);
-  const outputPath = resolve(variant.output);
-  const source = await readFile(sourcePath, "utf8");
-  const unhandledColors = findUnhandledColors(source, variant);
-
-  if (unhandledColors.length > 0) {
-    throw new Error(
-      `${variant.source} has colors with no light mapping: ${unhandledColors.join(", ")}. ` +
-        "Map each one in colors, or add it to keep to reuse it unchanged.",
-    );
-  }
-
-  const themed = applyColorMap(source, variant.colors).replace(
-    "\n  <title",
-    `\n  <!-- Generated from ${variant.source} by scripts/generate-theme-assets.mjs. -->\n  <title`,
-  );
-
-  if (check) {
-    if ((await readExisting(outputPath)) !== themed) outdated.push(variant.output);
-    continue;
-  }
-
-  await writeFile(outputPath, themed, "utf8");
-  console.log(`Generated ${outputPath}`);
+for (const [file, draw] of images) {
+  const url = new URL(file, root);
+  const image = await draw();
+  if (!check) await writeFile(url, image, "utf8");
+  else if ((await readFile(url, "utf8").catch(() => "")) !== image) problems.push(`assets/${file} is out of date; run node scripts/generate-theme-assets.mjs`);
 }
 
-if (outdated.length > 0) {
-  console.error(`Out of date: ${outdated.join(", ")}. Run node scripts/generate-theme-assets.mjs.`);
+// The README must show no image that does not exist.
+const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+
+for (const [, file] of readme.matchAll(/\.\/assets\/([\w./-]+\.svg)/g)) {
+  if (!images.has(file)) problems.push(`README.md shows assets/${file}, which no script draws`);
+}
+
+if (problems.length > 0) {
+  console.error(problems.join("\n"));
   process.exitCode = 1;
-} else if (check) {
-  console.log("Light theme variants are up to date.");
+} else {
+  console.log(check ? "Theme assets are up to date." : `Generated ${images.size} images.`);
 }

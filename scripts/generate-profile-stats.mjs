@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
+import { svg, text } from "./theme.mjs";
+
 const username = process.env.GITHUB_USER || "wheakerd";
 const organizationNames = (process.env.GITHUB_ORGS || "")
   .split(",")
@@ -11,6 +13,9 @@ const lightOutputPath = resolve(
 );
 const darkOutputPath = resolve(
   process.argv[3] || "dist/readme-tools_github-readme-stats-dark.svg",
+);
+const mobileOutputPath = resolve(
+  process.argv[4] || "dist/readme-tools_github-readme-stats-mobile.svg",
 );
 const token = process.env.GITHUB_TOKEN;
 
@@ -67,15 +72,6 @@ function getPublicOrganizationRepositories(organization) {
   );
 }
 
-function escapeXml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
 function formatNumber(value) {
   return new Intl.NumberFormat("en-US").format(value);
 }
@@ -100,155 +96,112 @@ const ownedProjects = repositories.filter(
 const organizationProjects = organizationRepositoryGroups
   .flatMap(({ repositories: organizationRepositories }) => organizationRepositories)
   .filter((repository) => !repository.fork && !repository.archived);
+const projects = [...ownedProjects, ...organizationProjects];
 const languageCounts = new Map();
 
-for (const repository of [...ownedProjects, ...organizationProjects]) {
-  if (repository.language) {
-    languageCounts.set(repository.language, (languageCounts.get(repository.language) || 0) + 1);
-  }
+for (const { language } of projects) {
+  if (language) languageCounts.set(language, (languageCounts.get(language) || 0) + 1);
 }
 
-const topLanguages = [...languageCounts.entries()]
+const languages = [...languageCounts.entries()]
   .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
   .slice(0, 5);
-const languageTotal = Math.max(
-  1,
-  topLanguages.reduce((total, [, count]) => total + count, 0),
-);
-const palettes = {
-  dark: {
-    background: ["#07101f", "#0b1730", "#11102b"],
-    edge: ["#2dd4bf", "#60a5fa", "#a78bfa"],
-    grid: "#94a3b8",
-    gridOpacity: "0.055",
-    eyebrow: "#5eead4",
-    stamp: "#64748b",
-    statLabel: "#94a3b8",
-    statValue: "#f8fafc",
-    legend: "#cbd5e1",
-    border: "#29364e",
-    track: "#1e293b",
-    languages: ["#2dd4bf", "#60a5fa", "#a78bfa", "#fb7185", "#fbbf24"],
-  },
-  light: {
-    background: ["#f8fafc", "#f1f5f9", "#e9f1f7"],
-    edge: ["#0f766e", "#2563eb", "#7c3aed"],
-    grid: "#64748b",
-    gridOpacity: "0.08",
-    eyebrow: "#0f766e",
-    stamp: "#64748b",
-    statLabel: "#475569",
-    statValue: "#0f172a",
-    legend: "#334155",
-    border: "#cbd5e1",
-    track: "#dbe4ee",
-    languages: ["#0f766e", "#2563eb", "#7c3aed", "#be123c", "#a16207"],
-  },
-};
-const createdYear = new Date(profile.created_at).getUTCFullYear();
-const updatedAt = new Date().toISOString().slice(0, 10);
-
-const stats = [
-  ["PUBLIC REPOS", formatNumber(profile.public_repos)],
-  ["ORIGINAL PROJECTS", formatNumber(ownedProjects.length)],
-  ["ECOSYSTEM REPOS", formatNumber(organizationProjects.length)],
-  ["ON GITHUB SINCE", createdYear],
+const languageTotal = Math.max(1, languages.reduce((total, [, count]) => total + count, 0));
+const recentProjects = projects
+  .filter((repository) => !repository.name.startsWith("."))
+  .sort((left, right) => right.pushed_at.localeCompare(left.pushed_at))
+  .slice(0, 3);
+const figures = [
+  [formatNumber(organizationProjects.length), "SuperKernel repos"],
+  [formatNumber(ownedProjects.length), "original projects"],
+  [formatNumber(profile.public_repos), "public repos"],
+  [new Date(profile.created_at).getUTCFullYear(), "on GitHub since"],
 ];
 
-const statMarkup = stats
-  .map(([label, value], index) => {
-    const x = 58 + index * 211;
-    return `
-      <g transform="translate(${x} 82)">
-        <text class="stat-label" x="0" y="0">${escapeXml(label)}</text>
-        <text class="stat-value" x="0" y="48">${escapeXml(value)}</text>
-      </g>`;
-  })
-  .join("");
+function formatDay(value) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(value),
+  );
+}
 
-function renderSvg(theme) {
-  const palette = palettes[theme];
-  let barOffset = 0;
-  const languageBars = topLanguages
-    .map(([, count], index) => {
-      const width = (count / languageTotal) * 780;
-      const markup = `<rect x="${barOffset.toFixed(2)}" y="0" width="${width.toFixed(2)}" height="12" fill="${palette.languages[index]}" />`;
-      barOffset += width;
-      return markup;
-    })
-    .join("");
-  const languageLegend = topLanguages
-    .map(([language, count], index) => {
-      const x = 58 + index * 155;
-      const repositoryLabel = count === 1 ? "repo" : "repos";
-      return `
-      <g transform="translate(${x} 210)">
-        <circle cx="5" cy="-5" r="5" fill="${palette.languages[index]}" />
-        <text class="legend" x="17" y="0">${escapeXml(language)} · ${count} ${repositoryLabel}</text>
-      </g>`;
-    })
-    .join("");
+const layouts = {
+  desktop: {
+    width: 1200,
+    height: 356,
+    size: 22,
+    figure: 78,
+    tile: { width: 285, height: 144, radius: 18, pad: 24, value: 84, label: 118 },
+    tiles: [[0, 0], [305, 0], [610, 0], [915, 0]],
+    recent: { x: 0, end: 540, title: 200, rows: [242, 284, 326] },
+    languages: { x: 610, width: 590, title: 200, bar: 216, barHeight: 50, others: 300 },
+  },
+  mobile: {
+    width: 360,
+    height: 424,
+    size: 14,
+    figure: 46,
+    tile: { width: 176, height: 88, radius: 12, pad: 14, value: 50, label: 73 },
+    tiles: [[0, 0], [184, 0], [0, 96], [184, 96]],
+    recent: { x: 2, end: 358, title: 214, rows: [242, 270, 298] },
+    languages: { x: 2, width: 356, title: 344, bar: 354, barHeight: 32, others: 408 },
+  },
+};
+const tileHues = ["violet", "coral", "amber", "mint"];
+const recentHues = ["coral", "sky", "mint"];
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 248" role="img" aria-labelledby="title description">
-  <title id="title">${escapeXml(username)} public GitHub ecosystem</title>
-  <desc id="description">Live public personal and organization repository statistics generated inside the profile repository.</desc>
-  <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${palette.background[0]}" />
-      <stop offset="0.55" stop-color="${palette.background[1]}" />
-      <stop offset="1" stop-color="${palette.background[2]}" />
-    </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${palette.edge[0]}" />
-      <stop offset="0.5" stop-color="${palette.edge[1]}" />
-      <stop offset="1" stop-color="${palette.edge[2]}" />
-    </linearGradient>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M24 0H0V24" fill="none" stroke="${palette.grid}" stroke-opacity="${palette.gridOpacity}" />
-    </pattern>
-    <clipPath id="language-clip">
-      <rect width="780" height="12" rx="6" />
-    </clipPath>
-  </defs>
-  <style>
-    text { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace; }
-    .eyebrow { fill: ${palette.eyebrow}; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; }
-    .stamp { fill: ${palette.stamp}; font-size: 10px; letter-spacing: 1px; }
-    .stat-label { fill: ${palette.statLabel}; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
-    .stat-value { fill: ${palette.statValue}; font-size: 34px; font-weight: 800; }
-    .legend { fill: ${palette.legend}; font-size: 11px; }
-    @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
-  </style>
-  <rect width="900" height="248" rx="22" fill="url(#background)" />
-  <rect width="900" height="248" rx="22" fill="url(#grid)" />
-  <rect x="1" y="1" width="898" height="246" rx="21" fill="none" stroke="${palette.border}" />
-  <path d="M22 2h856" stroke="url(#edge)" stroke-width="3" />
-  <path class="pulse" d="M22 2h856" pathLength="100" fill="none" stroke="${palette.eyebrow}" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 90" stroke-dashoffset="100">
-    <animate attributeName="stroke-dashoffset" from="100" to="0" dur="6s" repeatCount="indefinite" />
-  </path>
-  <text class="eyebrow" x="58" y="44">LIVE PUBLIC ECOSYSTEM // ${escapeXml(username.toUpperCase())}</text>
-  <text class="stamp" x="842" y="44" text-anchor="end">SYNC ${updatedAt} UTC</text>
-  ${statMarkup}
-  <g transform="translate(58 174)">
-    <rect width="780" height="12" rx="6" fill="${palette.track}" />
-    <g clip-path="url(#language-clip)">${languageBars}</g>
-  </g>
-  ${languageLegend}
-  <text class="stamp" x="842" y="224" text-anchor="end">SOURCE · GITHUB REST API</text>
-</svg>
-`;
+function drawStats(layoutName, theme) {
+  const { width, height, size, figure, tile, tiles, recent, languages: bar } = layouts[layoutName];
+  const [[topLanguage, topCount] = ["None yet", 0], ...otherLanguages] = languages;
+  const topWidth = Math.round((topCount / languageTotal) * bar.width);
+  const others = otherLanguages.map(([language, count]) => `${language} ${count}`).join(", ");
+  const body = [
+    theme === "auto" ? `<rect width="${width}" height="${height}" style="fill: var(--page)" />` : "",
+    ...figures.flatMap(([value, label], index) => {
+      const [x, y] = tiles[index];
+      return [
+        `<rect x="${x}" y="${y}" width="${tile.width}" height="${tile.height}" rx="${tile.radius}" style="fill: var(--${tileHues[index]})" />`,
+        text(x + tile.pad - 2, y + tile.value, figure, "display", "dark", value),
+        text(x + tile.pad, y + tile.label, size, "casual", "dark", label),
+      ];
+    }),
+    text(recent.x, recent.title, size, "casual", "page-soft", "Recently pushed"),
+    text(recent.end, recent.title, size, "casual", "page-soft", `as of ${formatDay(Date.now())}`, 'text-anchor="end"'),
+    ...recentProjects.flatMap(({ name, pushed_at: pushedAt }, index) => {
+      const y = recent.rows[index];
+      return [
+        `<circle cx="${recent.x + size * 0.36}" cy="${y - size * 0.34}" r="${size * 0.36}" style="fill: var(--${recentHues[index]})" />`,
+        text(recent.x + size * 1.25, y, size, "mono", "page-ink", name),
+        text(recent.end, y, size, "casual", "page-soft", formatDay(pushedAt), 'text-anchor="end"'),
+      ];
+    }),
+    text(bar.x, bar.title, size, "casual", "page-soft", "Languages by repository"),
+    `<rect x="${bar.x}" y="${bar.bar}" width="${bar.width}" height="${bar.barHeight}" rx="${bar.barHeight / 4}" style="fill: var(--sky)" />`,
+    `<rect x="${bar.x}" y="${bar.bar}" width="${topWidth}" height="${bar.barHeight}" rx="${bar.barHeight / 4}" style="fill: var(--violet)" />`,
+    text(bar.x + size * 0.7, bar.bar + bar.barHeight / 2 + size * 0.35, size, "mono", "dark", `${topLanguage} ${topCount}`),
+    others ? text(bar.x, bar.others, size, "casual", "page-soft", `also ${others}`) : "",
+  ];
+  return svg({
+    title: `${username} public GitHub activity`,
+    description:
+      "Repository counts, the most recently pushed projects, and languages by repository across the personal profile and the SuperKernel organization.",
+    theme,
+    width,
+    height,
+    body: body.filter(Boolean).map((line) => `  ${line}`).join("\n"),
+  });
 }
 
 const outputs = [
-  [lightOutputPath, renderSvg("light")],
-  [darkOutputPath, renderSvg("dark")],
+  [lightOutputPath, await drawStats("desktop", "light")],
+  [darkOutputPath, await drawStats("desktop", "dark")],
+  [mobileOutputPath, await drawStats("mobile", "auto")],
 ];
 
-for (const [outputPath, svg] of outputs) {
+for (const [outputPath, image] of outputs) {
   await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, svg, "utf8");
+  await writeFile(outputPath, image, "utf8");
 }
 
 console.log(
-  `Generated light and dark stats cards for ${username} from ${repositories.length} public repositories and ${organizationProjects.length} public organization repositories.`,
+  `Generated ${outputs.length} stats images for ${username} from ${repositories.length} public repositories and ${organizationProjects.length} public organization repositories.`,
 );

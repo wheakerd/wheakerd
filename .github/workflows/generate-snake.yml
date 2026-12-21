@@ -40,15 +40,16 @@ jobs:
         run: |
           node scripts/generate-profile-stats.mjs \
             dist/readme-tools_github-readme-stats.svg \
-            dist/readme-tools_github-readme-stats-dark.svg
+            dist/readme-tools_github-readme-stats-dark.svg \
+            dist/readme-tools_github-readme-stats-mobile.svg
 
       - name: Generate contribution snakes
         uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/platane_grid_snake.svg
-            dist/platane_grid_snake-dark.svg?palette=github-dark
+            dist/platane_grid_snake.svg?color_snake=#ff8f7a&color_dots=#eceafd,#cfcdfb,#a29ffb,#7a74e8,#4f47b8
+            dist/platane_grid_snake-dark.svg?palette=github-dark&color_snake=#ff8f7a&color_dots=#1c1a33,#38346f,#5a53ad,#8782ee,#c3c0ff
 
       - name: Validate generated SVG files
         shell: bash
@@ -56,6 +57,7 @@ jobs:
           files=(
             dist/readme-tools_github-readme-stats.svg
             dist/readme-tools_github-readme-stats-dark.svg
+            dist/readme-tools_github-readme-stats-mobile.svg
             dist/platane_grid_snake.svg
             dist/platane_grid_snake-dark.svg
           )
@@ -66,7 +68,7 @@ jobs:
           done
 
           for file in dist/readme-tools_github-readme-stats*.svg; do
-            grep -q 'LIVE PUBLIC ECOSYSTEM' "$file"
+            grep -q 'Recently pushed' "$file"
             ! grep -Eqi 'something went wrong|resource not accessible by integration' "$file"
           done
 

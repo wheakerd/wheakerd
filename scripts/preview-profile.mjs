@@ -5,15 +5,6 @@ import { createServer } from "node:http";
 // GitHub renders the public README once; SVGs are read from the working tree.
 const root = new URL("../", import.meta.url);
 const port = Number(process.env.PROFILE_PREVIEW_PORT || 4173);
-const assets = new Set([
-  "/assets/hero.svg",
-  "/assets/hero-light.svg",
-  "/assets/stack.svg",
-  "/assets/stack-light.svg",
-  "/assets/icons/terminal.svg",
-  "/assets/icons/layers.svg",
-  "/assets/icons/settings.svg",
-]);
 let cachedMarkdown;
 let cachedPage;
 
@@ -33,7 +24,8 @@ async function renderPage() {
       "User-Agent": "wheakerd-profile-preview",
       "X-GitHub-Api-Version": "2022-11-28",
     },
-    body: JSON.stringify({ text: markdown, mode: "markdown" }),
+    // "gfm" keeps pictures intact like the published README; "markdown" links their images.
+    body: JSON.stringify({ text: markdown, mode: "gfm" }),
     signal: AbortSignal.timeout(20_000),
   });
 
@@ -41,7 +33,8 @@ async function renderPage() {
     throw new Error(`GitHub Markdown rendering failed (${response.status}).`);
   }
 
-  const content = await response.text();
+  // "gfm" also turns every line break into <br>, which a published README does not.
+  const content = (await response.text()).replaceAll("<br>\n", "\n");
   const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -53,16 +46,9 @@ async function renderPage() {
 <body>
   <article>${content}</article>
   <script>
-    // GitHub's renderer adds links around images. A local browser needs the
-    // fallback image directly inside <picture> for source selection to work.
-    for (const picture of document.querySelectorAll("picture")) {
-      const link = picture.querySelector("a");
-      const image = link?.querySelector("img");
-      if (image) link.replaceWith(image);
-    }
-    // GitHub adds this prefix to heading IDs and resolves fragments in its UI.
-    for (const anchor of document.querySelectorAll('.markdown-heading .anchor[id^="user-content-"]')) {
-      anchor.parentElement.id = anchor.id.slice("user-content-".length);
+    // GitHub adds this prefix to anchor names and resolves fragments in its UI.
+    for (const anchor of document.querySelectorAll('a[name^="user-content-"]')) {
+      anchor.id = anchor.name.slice("user-content-".length);
     }
   </script>
 </body>
@@ -92,7 +78,7 @@ const server = createServer(async (request, response) => {
     } else if (pathname === "/scripts/profile-preview.css") {
       body = await readFile(new URL(pathname.slice(1), root));
       response.setHeader("Content-Type", "text/css; charset=utf-8");
-    } else if (assets.has(pathname)) {
+    } else if (/^\/assets\/(headings\/|tags\/)?[a-z-]+\.svg$/.test(pathname)) {
       body = await readFile(new URL(pathname.slice(1), root));
       response.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     } else {

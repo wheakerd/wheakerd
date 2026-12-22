@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Integrations">
+  <circle cx="24" cy="24" r="24" fill="#ff9fcd" />
+  <g transform="translate(9.5 9.5) scale(0.483)">
+    <path d="M22 14a14 14 0 1 0 0 28h6M38 46a14 14 0 1 0 0 -28h-6M20 30H40" fill="none" stroke="#1d1a3d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Swoole">
+  <circle cx="24" cy="24" r="24" fill="#5fd6b0" />
+  <g transform="translate(9.5 9.5) scale(0.483)">
+    <path d="M4 16C14 4 22 28 32 16S50 4 56 16M4 32C14 20 22 44 32 32S50 20 56 32M4 48C14 36 22 60 32 48S50 36 56 48" fill="none" stroke="#1d1a3d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

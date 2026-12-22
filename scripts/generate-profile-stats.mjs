@@ -1,7 +1,58 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-import { svg, text } from "./theme.mjs";
+
+// The card uses the profile's palette and its embedded Recursive fonts, so it
+// matches the pictures in assets/.
+const hues = { violet: "#a29ffb", coral: "#ff8f7a", amber: "#ffc94d", mint: "#5fd6b0", sky: "#72c5ff", dark: "#1d1a3d" };
+const pages = {
+  light: { page: "#ffffff", "page-ink": "#1f2328", "page-soft": "#59636e" },
+  dark: { page: "#0d1117", "page-ink": "#f0f6fc", "page-soft": "#9da7b3" },
+};
+const fontFaces = (
+  await Promise.all(
+    ["display", "casual", "mono"].map(async (name) => {
+      const font = await readFile(new URL(`../assets/fonts/${name}.woff2`, import.meta.url));
+      return `@font-face { font-family: ${name}; src: url(data:font/woff2;base64,${font.toString("base64")}) format("woff2"); }`;
+    }),
+  )
+).join("\n    ");
+
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function text(x, y, size, font, color, value, extra = "") {
+  return `<text x="${x}" y="${y}" class="${font}" font-size="${size}" style="fill: var(--${color})" ${extra}>${escapeXml(value)}</text>`;
+}
+
+function variables(roles) {
+  return Object.entries(roles).map(([role, color]) => `--${role}: ${color};`).join(" ");
+}
+
+// "auto" follows the reader's scheme inside one file, for the narrow layout.
+function svg({ title, description, theme, width, height, body }) {
+  const colors =
+    theme === "auto"
+      ? `:root { ${variables({ ...hues, ...pages.light })} } @media (prefers-color-scheme: dark) { :root { ${variables(pages.dark)} } }`
+      : `:root { ${variables({ ...hues, ...pages[theme] })} }`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">
+  <title id="title">${escapeXml(title)}</title>
+  <desc id="description">${escapeXml(description)}</desc>
+  <style>
+    ${colors}
+    ${fontFaces}
+    .display { font-family: display, sans-serif; } .casual { font-family: casual, sans-serif; } .mono { font-family: mono, monospace; white-space: pre; }
+  </style>
+${body}
+</svg>
+`;
+}
 
 const username = process.env.GITHUB_USER || "wheakerd";
 const organizationNames = (process.env.GITHUB_ORGS || "")

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="176" viewBox="0 0 260 176" role="img" aria-labelledby="title description">
+  <title id="title">Single binaries</title>
+  <desc id="description">Three source files slide into one package, every ten seconds.</desc>
+
+  <style>
+    :root { --violet: #a29ffb; --coral: #ff8f7a; --amber: #ffc94d; --mint: #5fd6b0; --sky: #72c5ff; --pink: #ff9fcd; --dark: #1d1a3d; }
+    /* Every 10 s the files slide into the package; the rest of the time it stays complete. */
+    .file-1 { animation: file-1 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes file-1 { 0%, 75% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); } 80% { opacity: 1; transform: translate(170px, 3px) scale(0.42); } 80.1%, 90% { opacity: 0; transform: translate(170px, 3px) scale(0.42); } 90.1% { opacity: 0; transform: none; } 94%, 100% { opacity: 1; transform: none; } }
+    .file-2 { animation: file-2 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes file-2 { 0%, 77.5% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); } 82.5% { opacity: 1; transform: translate(141px, 20px) scale(0.42); } 82.6%, 90% { opacity: 0; transform: translate(141px, 20px) scale(0.42); } 90.1% { opacity: 0; transform: none; } 94%, 100% { opacity: 1; transform: none; } }
+    .file-3 { animation: file-3 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes file-3 { 0%, 80% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); } 85% { opacity: 1; transform: translate(115px, -4px) scale(0.42); } 85.1%, 90% { opacity: 0; transform: translate(115px, -4px) scale(0.42); } 90.1% { opacity: 0; transform: none; } 94%, 100% { opacity: 1; transform: none; } }
+    .package { animation: package 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes package { 0%, 84% { transform: none; } 86% { transform: scale(1.04); } 88.5%, 100% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .file-1, .file-2, .file-3, .package { animation: none; } }
+  </style>
+  <circle cx="188" cy="92" r="70" style="fill: var(--sky)" />
+  <path d="M138 98H160M152 88L162 98L152 108" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1d1a3d" stroke-width="6" />
+  <g class="file-1"><g transform="translate(8 62) rotate(-12)"><path d="M0 0H34L48 14V64H0Z" fill="white" stroke="#1d1a3d" stroke-width="4" stroke-linejoin="round" /><path d="M10 26H38M10 38H38M10 50H26" stroke="#a29ffb" stroke-width="4" stroke-linecap="round" /></g></g>
+  <g class="file-2"><g transform="translate(44 40) rotate(4)"><path d="M0 0H34L48 14V64H0Z" fill="white" stroke="#1d1a3d" stroke-width="4" stroke-linejoin="round" /><path d="M10 26H38M10 38H38M10 50H26" stroke="#a29ffb" stroke-width="4" stroke-linecap="round" /></g></g>
+  <g class="file-3"><g transform="translate(76 62) rotate(14)"><path d="M0 0H34L48 14V64H0Z" fill="white" stroke="#1d1a3d" stroke-width="4" stroke-linejoin="round" /><path d="M10 26H38M10 38H38M10 50H26" stroke="#a29ffb" stroke-width="4" stroke-linecap="round" /></g></g>
+  <g class="package"><path d="M246 72L208 90V132L246 114ZM170 72L208 90V132L170 114ZM208 54L246 72L208 90L170 72Z" style="fill: var(--mint)" /><path d="M170 72L208 90V132L170 114Z" style="fill: var(--dark)" fill-opacity="0.28" /><path d="M208 54L246 72L208 90L170 72Z" fill="white" fill-opacity="0.4" /></g>
+</svg>

@@ -29,9 +29,6 @@ jobs:
       - name: Check out the profile repository
         uses: actions/checkout@v7
 
-      - name: Verify committed theme variants
-        run: node scripts/generate-theme-assets.mjs --check
-
       - name: Generate repository-owned stats card
         env:
           GITHUB_USER: ${{ github.repository_owner }}

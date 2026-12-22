@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="176" viewBox="0 0 260 176" role="img" aria-labelledby="title description">
+  <title id="title">SuperKernel</title>
+  <desc id="description">A two-layer stack inside a circular arrow: an application that keeps running.</desc>
+
+  <style>
+    :root { --violet: #a29ffb; --coral: #ff8f7a; --amber: #ffc94d; --mint: #5fd6b0; --sky: #72c5ff; --pink: #ff9fcd; --dark: #1d1a3d; }
+
+  </style>
+  <circle cx="126" cy="88" r="80" style="fill: var(--violet)" />
+  <path d="M126 26A62 62 0 1 1 68 66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1d1a3d" stroke-width="6" />
+  <path d="M56 82L67 62L87 74" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1d1a3d" stroke-width="6" />
+  <path d="M160 96L126 112V124L160 108ZM92 96L126 112V124L92 108ZM126 80L160 96L126 112L92 96Z" style="fill: var(--sky)" /><path d="M92 96L126 112V124L92 108Z" style="fill: var(--dark)" fill-opacity="0.28" /><path d="M126 80L160 96L126 112L92 96Z" fill="white" fill-opacity="0.4" />
+  <path d="M160 76L126 92V104L160 88ZM92 76L126 92V104L92 88ZM126 60L160 76L126 92L92 76Z" style="fill: var(--amber)" /><path d="M92 76L126 92V104L92 88Z" style="fill: var(--dark)" fill-opacity="0.28" /><path d="M126 60L160 76L126 92L92 76Z" fill="white" fill-opacity="0.4" />
+</svg>

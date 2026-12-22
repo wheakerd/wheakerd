@@ -1,16 +1,25 @@
-/* Local design preview: GitHub's page colors, column width, and spacing. */
-:root { color-scheme: light dark; --page: #ffffff; --link: #0969da; }
+/* Local preview: GitHub's page colors, column width, spacing, and keycaps. */
+:root { color-scheme: light dark; --page: #ffffff; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --link: #0969da; --key: #f6f8fa; }
 
 @media (prefers-color-scheme: dark) {
-  :root { --page: #0d1117; --link: #4493f8; }
+  :root { --page: #0d1117; --text: #f0f6fc; --muted: #9198a1; --line: #3d444d; --link: #4493f8; --key: #151b23; }
 }
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
-body { margin: 0; background: var(--page); font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
 article { max-width: 878px; margin: 32px auto; padding: 0 16px; }
 a { color: var(--link); }
 a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 6px; }
-h3 { margin: 24px 0 16px; line-height: 1.25; }
-p { margin: 0 0 16px; }
+p, table { margin: 0 0 16px; }
+.anchor { display: none; }
+h2, h3 { margin: 24px 0 16px; font-weight: 600; line-height: 1.25; }
+h2 { padding-bottom: 0.3em; border-bottom: 1px solid var(--line); font-size: 1.5em; }
+h3 { font-size: 1.25em; }
 img { max-width: 100%; height: auto; }
+img[align="left"] { margin-right: 12px; }
+img[align="right"] { margin-left: 12px; }
+code { padding: 0.2em 0.4em; border-radius: 6px; background: var(--key); font-size: 85%; }
+kbd { display: inline-block; padding: 3px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--key); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 10px; }
+table { display: block; width: max-content; max-width: 100%; overflow: auto; border-collapse: collapse; }
+th, td { padding: 6px 13px; border: 1px solid var(--line); }

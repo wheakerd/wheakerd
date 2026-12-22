@@ -46,9 +46,9 @@ async function renderPage() {
 <body>
   <article>${content}</article>
   <script>
-    // GitHub adds this prefix to anchor names and resolves fragments in its UI.
-    for (const anchor of document.querySelectorAll('a[name^="user-content-"]')) {
-      anchor.id = anchor.name.slice("user-content-".length);
+    // GitHub derives heading IDs from their anchors and resolves fragments in its UI.
+    for (const anchor of document.querySelectorAll('.markdown-heading .anchor[id^="user-content-"]')) {
+      anchor.parentElement.id = anchor.id.slice("user-content-".length);
     }
   </script>
 </body>
@@ -78,7 +78,7 @@ const server = createServer(async (request, response) => {
     } else if (pathname === "/scripts/profile-preview.css") {
       body = await readFile(new URL(pathname.slice(1), root));
       response.setHeader("Content-Type", "text/css; charset=utf-8");
-    } else if (/^\/assets\/(headings\/|tags\/)?[a-z-]+\.svg$/.test(pathname)) {
+    } else if (/^\/assets\/([a-z]+\/)?[a-z-]+\.svg$/.test(pathname)) {
       body = await readFile(new URL(pathname.slice(1), root));
       response.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     } else {

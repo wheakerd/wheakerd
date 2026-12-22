@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="172" viewBox="0 0 415 172" role="img" aria-labelledby="title description">
+  <title id="title">mimic</title>
+  <desc id="description">A syntax tree with one new node woven into a branch while the other nodes stay as they are; every ten seconds the node is lifted out and woven in again.</desc>
+
+  <style>
+    :root { --violet: #a29ffb; --coral: #ff8f7a; --amber: #ffc94d; --mint: #5fd6b0; --sky: #72c5ff; --pink: #ff9fcd; --dark: #1d1a3d; }
+    .ink { fill: none; stroke: var(--dark); stroke-linecap: round; stroke-linejoin: round; }
+    /* Every 10 s, from 5 s: the tree shows without the node, then the node drops in. */
+    .woven { animation: woven 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes woven { 0%, 50% { opacity: 1; transform: none; } 53% { opacity: 0; transform: none; } 53.1%, 60% { opacity: 0; transform: translateY(-34px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 65%, 100% { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .woven { animation: none; } }
+  </style>
+  <clipPath id="card"><rect width="415" height="172" rx="16" /></clipPath>
+  <g clip-path="url(#card)">
+    <rect width="415" height="172" style="fill: var(--sky)" />
+    <circle cx="350" cy="196" r="92" style="fill: var(--violet)" />
+    <path class="ink" d="M208 32L112 84M208 32L304 84M112 84L66 144M112 84L158 144M304 84L258 144M304 84L350 144" stroke-width="4" />
+    <circle cx="208" cy="32" r="14" style="fill: var(--amber)" stroke="#1d1a3d" stroke-width="4" />
+    <circle cx="112" cy="84" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" /><circle cx="66" cy="144" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" /><circle cx="158" cy="144" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" /><circle cx="258" cy="144" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" /><circle cx="350" cy="144" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" /><circle cx="304" cy="84" r="14" style="fill: var(--mint)" stroke="#1d1a3d" stroke-width="4" />
+    <!-- The woven node; the tree around it never changes. -->
+    <g class="woven"><g transform="translate(256 58)">
+      <rect x="-24" y="-24" width="48" height="48" rx="14" style="fill: var(--coral)" stroke="#1d1a3d" stroke-width="4" />
+      <path class="ink" d="M0 -11V11M-11 0H11" stroke-width="5" />
+    </g></g>
+  </g>
+</svg>

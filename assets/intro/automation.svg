@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="176" viewBox="0 0 260 176" role="img" aria-labelledby="title description">
+  <title id="title">Automation</title>
+  <desc id="description">A magnifier over a terminal with colored log lines.</desc>
+
+  <style>
+    :root { --violet: #a29ffb; --coral: #ff8f7a; --amber: #ffc94d; --mint: #5fd6b0; --sky: #72c5ff; --pink: #ff9fcd; --dark: #1d1a3d; }
+
+  </style>
+  <circle cx="96" cy="92" r="76" style="fill: var(--coral)" />
+  <rect x="34" y="36" width="172" height="112" rx="14" style="fill: var(--dark)" />
+  <path d="M54 66H112M54 90H138M54 114H96" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--mint)" stroke-width="8" />
+  <path d="M126 66H150M152 90H168" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--amber)" stroke-width="8" />
+  <path d="M196 128L226 158" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--violet)" stroke-width="15" />
+  <circle cx="170" cy="100" r="37" fill="white" fill-opacity="0.24" stroke="white" stroke-width="7" />
+</svg>

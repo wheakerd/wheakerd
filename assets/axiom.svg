@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="172" viewBox="0 0 415 172" role="img" aria-labelledby="title description">
+  <title id="title">axiom</title>
+  <desc id="description">A tangled line passes a gate and leaves as three checked steps; every ten seconds a light runs along it and the steps are checked in turn.</desc>
+
+  <style>
+    :root { --violet: #a29ffb; --coral: #ff8f7a; --amber: #ffc94d; --mint: #5fd6b0; --sky: #72c5ff; --pink: #ff9fcd; --dark: #1d1a3d; }
+    .ink { fill: none; stroke: var(--dark); stroke-linecap: round; stroke-linejoin: round; }
+    /* Every 10 s: the light reaches the steps at 2.15, 2.55, and 2.95 s, and each is checked as it arrives. */
+    .light { animation: light 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes light { 0%, 6% { stroke-dashoffset: 8; } 18% { stroke-dashoffset: -69.4; } 36.8%, 100% { stroke-dashoffset: -101; } }
+    .check-1 { animation: check-1 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes check-1 { 0%, 3% { opacity: 1; transform: none; } 6%, 21.5% { opacity: 0.3; transform: scale(0.9); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 23.9%, 100% { opacity: 1; transform: none; } }
+    .check-2 { animation: check-2 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes check-2 { 0%, 3% { opacity: 1; transform: none; } 6%, 25.5% { opacity: 0.3; transform: scale(0.9); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 27.9%, 100% { opacity: 1; transform: none; } }
+    .check-3 { animation: check-3 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes check-3 { 0%, 3% { opacity: 1; transform: none; } 6%, 29.5% { opacity: 0.3; transform: scale(0.9); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); } 31.9%, 100% { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .light, .check-1, .check-2, .check-3 { animation: none; } }
+  </style>
+  <clipPath id="card"><rect width="415" height="172" rx="16" /></clipPath>
+  <g clip-path="url(#card)">
+    <rect width="415" height="172" style="fill: var(--coral)" />
+    <circle cx="70" cy="190" r="96" style="fill: var(--amber)" />
+    <path class="ink" d="M-10 60C40 10 90 40 60 90S0 130 40 60S140 40 110 110S30 150 74 84S124 92 160 92H420" stroke-width="5" />
+    <!-- The light runs along the same line, under the gate. -->
+    <path class="light" d="M-10 60C40 10 90 40 60 90S0 130 40 60S140 40 110 110S30 150 74 84S124 92 160 92H420" pathLength="100" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 200" stroke-dashoffset="8" />
+    <rect x="164" y="30" width="16" height="160" rx="8" style="fill: var(--violet)" />
+    <rect x="196" y="30" width="16" height="160" rx="8" style="fill: var(--violet)" />
+    <rect x="154" y="24" width="68" height="18" rx="9" style="fill: var(--dark)" />
+    <g class="check-1"><circle cx="256" cy="92" r="19" style="fill: var(--mint)" /><path class="ink" d="M248 92l6 7l11 -13" stroke-width="4.5" /></g>
+    <g class="check-2"><circle cx="316" cy="92" r="19" style="fill: var(--mint)" /><path class="ink" d="M308 92l6 7l11 -13" stroke-width="4.5" /></g>
+    <g class="check-3"><circle cx="376" cy="92" r="19" style="fill: var(--mint)" /><path class="ink" d="M368 92l6 7l11 -13" stroke-width="4.5" /></g>
+  </g>
+</svg>

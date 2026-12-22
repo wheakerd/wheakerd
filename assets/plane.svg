@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120" role="img" aria-label="A paper plane">
+  <style>
+    :root { --trail: #4a4680; }
+    @media (prefers-color-scheme: dark) { :root { --trail: #cbc7f0; } }
+  </style>
+  <path d="M6 112C40 108 30 60 76 66S112 100 130 76" fill="none" style="stroke: var(--trail)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" />
+  <g transform="translate(190 10)">
+    <path d="M0 0L-116 44L-78 60Z" fill="white" />
+    <path d="M0 0L-78 60L-60 98Z" fill="#ff9fcd" />
+    <path d="M0 0L-60 98L-46 72Z" fill="#a29ffb" />
+    <path d="M0 0L-46 72L-8 88Z" fill="white" />
+    <path d="M0 0L-116 44L-78 60L-60 98L-46 72L-8 88ZM0 0L-78 60M0 0L-46 72" fill="none" stroke="#1d1a3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

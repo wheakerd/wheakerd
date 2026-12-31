@@ -1,9 +1,13 @@
 <!--
   Words live here as Markdown. Pictures are hand-written SVG files in assets/, each styled by the CSS inside it.
-  A narrow-screen source comes first and never names a color scheme: GitHub rewrites sources that do.
+  A picture with a night palette shows it when addressed as file.svg#night: the page picks the palette here.
+  Narrow sources come first, and their night source says (prefers-color-scheme:dark) without a space on purpose.
+  For a reader with a fixed theme, GitHub rewrites every source that has the space and drops its width condition.
 -->
 <picture>
+  <source media="(max-width: 860px) and (prefers-color-scheme:dark)" srcset="./assets/hero-mobile.svg#night" />
   <source media="(max-width: 860px)" srcset="./assets/hero-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero.svg#night" />
   <img src="./assets/hero.svg" width="100%" alt="Wheakerd. Building a more understandable tomorrow. A stack of glass layers, from the ground up: Linux, PHP, Swoole, SuperKernel, your code, with a short SuperKernel controller in front." />
 </picture>
 
@@ -80,10 +84,11 @@ only fixes land before `1.0.0`.
 Repository counts, recent pushes, and languages across my profile and the SuperKernel organization, refreshed daily.
 
 <picture>
-  <source media="(max-width: 860px)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats-mobile.svg?v=6" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats-dark.svg?v=6" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats.svg?v=6" />
-  <img src="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats.svg?v=6" width="100%" alt="Repository counts, recently pushed projects, and languages for Wheakerd and SuperKernel" />
+  <source media="(max-width: 860px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats-mobile.svg?v=7#night" />
+  <source media="(max-width: 860px)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats-mobile.svg?v=7" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats-dark.svg?v=7" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats.svg?v=7" />
+  <img src="https://raw.githubusercontent.com/wheakerd/wheakerd/output/readme-tools_github-readme-stats.svg?v=7" width="100%" alt="Repository counts, recently pushed projects, and languages for Wheakerd and SuperKernel" />
 </picture>
 
 <picture>
@@ -94,6 +99,6 @@ Repository counts, recent pushes, and languages across my profile and the SuperK
 
 ## Get in touch
 
-<p><picture><img align="right" width="120" hspace="12" src="./assets/plane.svg" alt="" /></picture>For project questions and bug reports, open an issue in the relevant repository. For collaboration around PHP infrastructure, runtime performance, Linux tooling, or developer automation, write to <a href="mailto:wheakerd@gmail.com">wheakerd@gmail.com</a>.</p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/plane.svg#night" /><img align="right" width="120" hspace="12" src="./assets/plane.svg" alt="" /></picture>For project questions and bug reports, open an issue in the relevant repository. For collaboration around PHP infrastructure, runtime performance, Linux tooling, or developer automation, write to <a href="mailto:wheakerd@gmail.com">wheakerd@gmail.com</a>.</p>
 
 Build deep. Ship clean. Keep the system legible.

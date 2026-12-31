@@ -35,13 +35,15 @@ function variables(roles) {
   return Object.entries(roles).map(([role, color]) => `--${role}: ${color};`).join(" ");
 }
 
-// "auto" follows the reader's scheme inside one file, for the narrow layout.
+// "both" holds the two palettes in one file, for the narrow layout: day by
+// default, night when the file is addressed with #night, which README.md does.
+// A picture cannot read the reader's scheme itself: WebKit gets that wrong in <img>.
 function svg({ title, description, theme, width, height, body }) {
   const colors =
-    theme === "auto"
-      ? `:root { ${variables({ ...hues, ...pages.light })} } @media (prefers-color-scheme: dark) { :root { ${variables(pages.dark)} } }`
+    theme === "both"
+      ? `:root { ${variables({ ...hues, ...pages.light })} } :root:target { ${variables(pages.dark)} }`
       : `:root { ${variables({ ...hues, ...pages[theme] })} }`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">
+  return `<svg xmlns="http://www.w3.org/2000/svg"${theme === "both" ? ' id="night"' : ""} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">
   <title id="title">${escapeXml(title)}</title>
   <desc id="description">${escapeXml(description)}</desc>
   <style>
@@ -206,7 +208,7 @@ function drawStats(layoutName, theme) {
   const topWidth = Math.round((topCount / languageTotal) * bar.width);
   const others = otherLanguages.map(([language, count]) => `${language} ${count}`).join(", ");
   const body = [
-    theme === "auto" ? `<rect width="${width}" height="${height}" style="fill: var(--page)" />` : "",
+    theme === "both" ? `<rect width="${width}" height="${height}" style="fill: var(--page)" />` : "",
     ...figures.flatMap(([value, label], index) => {
       const [x, y] = tiles[index];
       return [
@@ -245,7 +247,7 @@ function drawStats(layoutName, theme) {
 const outputs = [
   [lightOutputPath, await drawStats("desktop", "light")],
   [darkOutputPath, await drawStats("desktop", "dark")],
-  [mobileOutputPath, await drawStats("mobile", "auto")],
+  [mobileOutputPath, await drawStats("mobile", "both")],
 ];
 
 for (const [outputPath, image] of outputs) {

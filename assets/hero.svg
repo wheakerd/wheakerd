@@ -54,9 +54,20 @@
       <path class="top" d="M0 -102L212 0L0 102L-212 0Z" />
       <path class="shine" d="M0 -102L212 0L0 102L-212 0Z" />
     </g>
+    <!--
+      The tagline types in: each width below is the clip after one more
+      character, and the last one reaches the edge of the picture so the
+      finished line is never cut off. The line is written three times in this
+      file (desc and both tagline texts), three times in the other hero file,
+      and in the alt text in README.md. After changing it, open this file in a
+      browser, list the widths in the console with
+        t = document.querySelector(".typed"); [...Array(t.getNumberOfChars()).keys()].map((i) => (i ? +t.getSubStringLength(0, i).toFixed(1) : 0)).join(";")
+      and end the list with the last width that is here. Until then the new
+      line still shows whole, but types unevenly.
+    -->
     <clipPath id="typing" clipPathUnits="userSpaceOnUse">
-      <rect x="56" y="172" width="589.2" height="42">
-        <animate attributeName="width" values="0;16.8;33.3;43.1;52.9;69.7;79.5;96.3;113.1;121.5;138.3;146.7;170.5;187.3;199.9;216.2;224.6;241.4;258.2;275;291.8;304.4;319.5;332.9;349.7;366.5;383.3;400.1;416.9;426.7;443.5;451.9;465.9;482.7;506.5;523.3;535.9;548.5;565;587.2" calcMode="discrete" dur="2.6s" fill="freeze" />
+      <rect x="56" y="172" width="1144" height="42">
+        <animate attributeName="width" values="0;16.8;33.3;43.1;52.9;69.7;79.5;96.3;113.1;121.5;138.3;146.7;170.5;187.3;199.9;216.2;224.6;241.4;258.2;275;291.8;304.4;319.5;332.9;349.7;366.5;383.3;400.1;416.9;426.7;443.5;451.9;465.9;482.7;506.5;523.3;535.9;548.5;565;1144" calcMode="discrete" dur="2.6s" fill="freeze" />
       </rect>
     </clipPath>
   </defs>

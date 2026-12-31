@@ -33,9 +33,9 @@ I build the layer underneath PHP services. Most of it is open source, and all of
 
 ### [axiom](https://github.com/wheakerd/axiom)
 
-Workflow guardrails for Codex and Claude Code. Focused skills turn a request into clear, reviewable work: intent
-clarification, task planning, research, decision review, and explicit authorization and rollback for consequential
-actions.
+Workflow guardrails for Codex and Claude Code. Focused skills turn a request into clear, actionable work: intent
+clarification, task planning, delegation across sessions, completion checks, and explicit authorization and rollback
+for consequential actions.
 
 ### [mimic](https://github.com/wheakerd/mimic)
 
